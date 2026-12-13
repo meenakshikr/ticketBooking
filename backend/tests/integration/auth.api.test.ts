@@ -64,4 +64,29 @@ describe('Auth API', () => {
       },
     });
   });
+
+  it('rejects a registration body with a short password', async () => {
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'John Doe',
+      email: 'john@example.com',
+      password: 'short',
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Password must be at least 8 characters',
+      },
+    });
+  });
+
+  it('rejects a login body without a password', async () => {
+    const res = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'john@example.com' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });
