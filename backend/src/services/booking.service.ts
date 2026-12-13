@@ -51,6 +51,10 @@ export const bookingService = {
     eventId: string,
     tickets: number,
   ): Promise<PublicBooking> {
+    if (!Number.isInteger(tickets) || tickets < 1) {
+      throw new BadRequestError('Tickets must be a positive whole number');
+    }
+
     const event = await eventRepository.decrementSeats(eventId, tickets);
     if (!event) {
       return explainUnavailable(eventId);
