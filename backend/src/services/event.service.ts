@@ -1,3 +1,4 @@
+import { ConflictError } from '../errors/AppError';
 import { eventRepository } from '../repositories/event.repository';
 
 export interface EventInput {
@@ -23,6 +24,11 @@ export interface PublicEvent {
 
 export const eventService = {
   async createEvent(data: EventInput): Promise<PublicEvent> {
+    const existing = await eventRepository.findByCode(data.code);
+    if (existing) {
+      throw new ConflictError('Event code already exists');
+    }
+
     const event = await eventRepository.create(data);
 
     return {
