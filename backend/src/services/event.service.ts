@@ -76,11 +76,28 @@ export const eventService = {
     return toPublicEvent(event);
   },
 
-  async updateEvent(_id: string, _data: unknown): Promise<unknown> {
-    throw new Error('Not implemented');
+  async updateEvent(
+    id: string,
+    data: Partial<EventInput>,
+  ): Promise<PublicEvent> {
+    if (data.code) {
+      const existing = await eventRepository.findByCode(data.code);
+      if (existing && String(existing._id) !== id) {
+        throw new ConflictError('Event code already exists');
+      }
+    }
+
+    const event = await eventRepository.update(id, data);
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+    return toPublicEvent(event);
   },
 
-  async deleteEvent(_id: string): Promise<unknown> {
-    throw new Error('Not implemented');
+  async deleteEvent(id: string): Promise<void> {
+    const deleted = await eventRepository.delete(id);
+    if (!deleted) {
+      throw new NotFoundError('Event not found');
+    }
   },
 };
