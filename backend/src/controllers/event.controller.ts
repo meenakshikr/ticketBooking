@@ -1,37 +1,27 @@
-// @ts-nocheck
-import { Request, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import { eventService } from '../services/event.service';
+
+const pagination = (req: Request) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
+  return { page, limit, skip: (page - 1) * limit };
+};
 
 export const eventController = {
   async createEvent(req: Request, res: Response, next: NextFunction) {
     try {
       const event = await eventService.createEvent(req.body);
-      res.status(201).json({
-        success: true,
-        data: event,
-      });
-    } catch (error: any) {
-      if (error.statusCode === 409) {
-        res.status(409).json({
-          success: false,
-          error: {
-            code: 'CONFLICT',
-            message: error.message,
-          },
-        });
-      } else {
-        next(error);
-      }
+      res.status(201).json({ success: true, data: event });
+    } catch (error) {
+      next(error);
     }
   },
 
   async getUpcomingEvents(req: Request, res: Response, next: NextFunction) {
     try {
-      const events = await eventService.getUpcoming();
-      res.json({
-        success: true,
-        data: events,
-      });
+      const { page, limit, skip } = pagination(req);
+      const events = await eventService.getUpcoming(skip, limit);
+      res.json({ success: true, data: events, meta: { page, limit } });
     } catch (error) {
       next(error);
     }
@@ -39,11 +29,9 @@ export const eventController = {
 
   async searchEvents(req: Request, res: Response, next: NextFunction) {
     try {
-      const events = await eventService.search(req.query);
-      res.json({
-        success: true,
-        data: events,
-      });
+      const { page, limit, skip } = pagination(req);
+      const events = await eventService.search(req.query, skip, limit);
+      res.json({ success: true, data: events, meta: { page, limit } });
     } catch (error) {
       next(error);
     }
@@ -51,21 +39,8 @@ export const eventController = {
 
   async getEventById(req: Request, res: Response, next: NextFunction) {
     try {
-      const id = req.params.id ? String(req.params.id) : '';
-      const event = await eventService.getById(id);
-      if (!event) {
-        return res.status(404).json({
-          success: false,
-          error: {
-            code: 'NOT_FOUND',
-            message: 'Event not found',
-          },
-        });
-      }
-      res.json({
-        success: true,
-        data: event,
-      });
+      const event = await eventService.getById(String(req.params.id));
+      res.json({ success: true, data: event });
     } catch (error) {
       next(error);
     }
@@ -73,53 +48,20 @@ export const eventController = {
 
   async updateEvent(req: Request, res: Response, next: NextFunction) {
     try {
-      const id = req.params.id ? String(req.params.id) : '';
-      const event = await eventService.updateEvent(id, req.body);
-      if (!event) {
-        return res.status(404).json({
-          success: false,
-          error: {
-            code: 'NOT_FOUND',
-            message: 'Event not found',
-          },
-        });
-      }
-      res.json({
-        success: true,
-        data: event,
-      });
-    } catch (error: any) {
-      if (error.statusCode === 409) {
-        res.status(409).json({
-          success: false,
-          error: {
-            code: 'CONFLICT',
-            message: error.message,
-          },
-        });
-      } else {
-        next(error);
-      }
+      const event = await eventService.updateEvent(
+        String(req.params.id),
+        req.body,
+      );
+      res.json({ success: true, data: event });
+    } catch (error) {
+      next(error);
     }
   },
 
   async deleteEvent(req: Request, res: Response, next: NextFunction) {
     try {
-      const id = req.params.id ? String(req.params.id) : '';
-      const deleted = await eventService.deleteEvent(id);
-      if (!deleted) {
-        return res.status(404).json({
-          success: false,
-          error: {
-            code: 'NOT_FOUND',
-            message: 'Event not found',
-          },
-        });
-      }
-      res.json({
-        success: true,
-        message: 'Event deleted successfully',
-      });
+      await eventService.deleteEvent(String(req.params.id));
+      res.json({ success: true, message: 'Event deleted successfully' });
     } catch (error) {
       next(error);
     }

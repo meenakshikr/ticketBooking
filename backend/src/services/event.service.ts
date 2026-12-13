@@ -1,4 +1,4 @@
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, NotFoundError } from '../errors/AppError';
 import { eventRepository } from '../repositories/event.repository';
 
 export interface EventInput {
@@ -22,6 +22,28 @@ export interface PublicEvent {
   seatsAvailable: number;
 }
 
+interface EventDocumentLike {
+  _id: unknown;
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: Date;
+  price: number;
+  seatsAvailable: number;
+}
+
+const toPublicEvent = (event: EventDocumentLike): PublicEvent => ({
+  id: String(event._id),
+  code: event.code,
+  name: event.name,
+  venue: event.venue,
+  category: event.category,
+  dateTime: event.dateTime,
+  price: event.price,
+  seatsAvailable: event.seatsAvailable,
+});
+
 export const eventService = {
   async createEvent(data: EventInput): Promise<PublicEvent> {
     const existing = await eventRepository.findByCode(data.code);
@@ -30,21 +52,12 @@ export const eventService = {
     }
 
     const event = await eventRepository.create(data);
-
-    return {
-      id: String(event._id),
-      code: event.code,
-      name: event.name,
-      venue: event.venue,
-      category: event.category,
-      dateTime: event.dateTime,
-      price: event.price,
-      seatsAvailable: event.seatsAvailable,
-    };
+    return toPublicEvent(event);
   },
 
-  async getUpcoming(_skip = 0, _limit = 20): Promise<unknown[]> {
-    throw new Error('Not implemented');
+  async getUpcoming(skip = 0, limit = 20): Promise<PublicEvent[]> {
+    const events = await eventRepository.findUpcoming(skip, limit);
+    return events.map(toPublicEvent);
   },
 
   async search(
@@ -55,8 +68,12 @@ export const eventService = {
     throw new Error('Not implemented');
   },
 
-  async getById(_id: string): Promise<unknown> {
-    throw new Error('Not implemented');
+  async getById(id: string): Promise<PublicEvent> {
+    const event = await eventRepository.findById(id);
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+    return toPublicEvent(event);
   },
 
   async updateEvent(_id: string, _data: unknown): Promise<unknown> {

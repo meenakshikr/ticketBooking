@@ -12,7 +12,7 @@ router.use(authenticate);
 router.post('/', requireRole(Roles.Admin), (req, res, next) =>
   eventController.createEvent(req, res, next),
 );
-router.get('/upcoming', (req, res, next) =>
+router.get('/', (req, res, next) =>
   eventController.getUpcomingEvents(req, res, next),
 );
 router.get('/search', (req, res, next) =>
