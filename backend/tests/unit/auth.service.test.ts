@@ -73,4 +73,35 @@ describe('Auth Service - Login', () => {
     expect(payload.sub).toBe(String(registered.id));
     expect(payload.role).toBe('user');
   });
+
+  it('rejects a wrong password with a 401 unauthorized error', async () => {
+    const userData = {
+      name: 'John Doe',
+      email: 'john@example.com',
+      password: 'password123',
+    };
+    await authService.register(userData);
+
+    const error = await authService
+      .login(userData.email, 'wrong-password')
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({
+      statusCode: 401,
+      code: 'UNAUTHORIZED',
+      message: 'Invalid email or password',
+    });
+  });
+
+  it('rejects an unknown email with a 401 unauthorized error', async () => {
+    const error = await authService
+      .login('nobody@example.com', 'password123')
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({
+      statusCode: 401,
+      code: 'UNAUTHORIZED',
+      message: 'Invalid email or password',
+    });
+  });
 });
