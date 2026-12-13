@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Ticket, Plus, Minus, MapPin, Calendar } from 'lucide-react';
 import { eventsApi } from '@/api/events';
 import { bookingsApi } from '@/api/bookings';
+import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/input';
@@ -15,6 +16,7 @@ const isPast = (dateTime: string) => new Date(dateTime) <= new Date();
 export default function EventPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { token } = useAuth();
   const queryClient = useQueryClient();
 
   const { data: event, isLoading, error } = useQuery({
@@ -39,7 +41,7 @@ export default function EventPage() {
   if (error || !event) return <div className="flex h-screen items-center justify-center">Event not found.</div>;
 
   const maxTickets = event.seatsAvailable;
-  const disabled = !event.seatsAvailable || isPast(event.dateTime) || tickets < 1 || tickets > maxTickets;
+  const disabled = !event.seatsAvailable || isPast(event.dateTime) || tickets < 1 || tickets > maxTickets || !token;
   const total = event.price * tickets;
 
   return (
@@ -105,6 +107,9 @@ export default function EventPage() {
             >
               {bookMutation.isPending ? 'Booking…' : 'Book now'}
             </Button>
+            {!token && (
+              <p className="text-xs text-slate-500">Sign in to book</p>
+            )}
           </CardContent>
         </Card>
       </div>

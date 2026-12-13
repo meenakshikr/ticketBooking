@@ -16,7 +16,7 @@ const fmtPrice = (price: number) => (price / 100).toFixed(2);
 const isPast = (dateTime: string) => new Date(dateTime) <= new Date();
 
 export default function EventsPage() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [query, setQuery] = useState('');
@@ -134,12 +134,15 @@ export default function EventsPage() {
               </CardContent>
               <CardFooter>
                 <Button
-                  disabled={event.seatsAvailable < 1 || isPast(event.dateTime)}
+                  disabled={event.seatsAvailable < 1 || isPast(event.dateTime) || !token}
                   onClick={(e) => { e.stopPropagation(); bookMutation.mutate({ eventId: event.id, tickets: 1 }); }}
                 >
                   {event.seatsAvailable < 1 ? 'Sold out' : isPast(event.dateTime) ? 'Started' : 'Book 1'}
                 </Button>
               </CardFooter>
+              {!token && (
+                <p className="px-6 pb-4 text-xs text-slate-500">Sign in to book</p>
+              )}
             </Card>
           ))}
         </div>

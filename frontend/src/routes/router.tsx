@@ -17,19 +17,11 @@ const router = createBrowserRouter([
       { path: 'register', element: <RegisterPage /> },
       {
         path: 'events',
-        element: (
-          <ProtectedRoute>
-            <EventsPage />
-          </ProtectedRoute>
-        ),
+        element: <EventsPage />,
       },
       {
         path: 'events/:id',
-        element: (
-          <ProtectedRoute>
-            <EventPage />
-          </ProtectedRoute>
-        ),
+        element: <EventPage />,
       },
       {
         path: 'bookings',

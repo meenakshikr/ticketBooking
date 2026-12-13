@@ -28,7 +28,8 @@ Common props: `disabled:opacity-50 disabled:pointer-events-none`.
 - Brand link "Get**NGo**" → `/events`.
 - Not logged in: "Login" (text link) and "Register" (outline button).
 - Logged in: user name shown; "Admin" (outline, only if user is admin) → `/admin`; "My Bookings" (outline) → `/bookings`; "Sign out" button.
-- Protected pages (`/events`, `/events/:id`, `/bookings`, `/admin`) show nothing while auth state is loading; unauthenticated users see an empty main area (no redirect in current code).
+- Public pages: `/events` (list) and `/events/:id` (detail) are readable without login.
+- Protected pages: `/bookings` and `/admin` require auth (empty main area while auth state is loading; unauthenticated users see an empty main area, no redirect in current code).
 
 ### Loading / empty states (full-screen, centered)
 - "Loading…" / "Loading events…" / "Loading bookings…" / "Loading event…"
@@ -60,7 +61,7 @@ Common props: `disabled:opacity-50 disabled:pointer-events-none`.
   - "Category" (select: All, Concert, Conference, Sports, Theatre)
   - "From" (datetime-local), "To" (datetime-local), "Min price" (number), "Max price" (number)
   - Buttons: "Search" (primary), "Clear" (outline).
-- Results: responsive grid (1 col → 4 cols) of event cards. Each card: event name (CardTitle), "venue · Category" (category capitalized), date string, "₹X.XX" (price per ticket), "N seats left", and a "Book 1" button (primary, disabled if `seatsAvailable < 1` or event past → shows "Sold out" or "Started").
+- Results: responsive grid (1 col → 4 cols) of event cards. Each card: event name (CardTitle), "venue · Category" (category capitalized), date string, "₹X.XX" (price per ticket), "N seats left", and a "Book 1" button (primary, disabled if `seatsAvailable < 1` or event past → shows "Sold out" or "Started"). For unauthenticated visitors the "Book 1" button is disabled with the hint "Sign in to book" (booking requires a user id).
 - Pagination (below grid): "Prev" (outline, disabled on page 1), "Page X", "Next" (outline, disabled when fewer than limit events). Shown only if more pages.
 - Clicking a card navigates to `/events/:id`.
 
@@ -72,6 +73,7 @@ Common props: `disabled:opacity-50 disabled:pointer-events-none`.
     - "Tickets" label + stepper: [−] [count] [+] (outline buttons, disabled at min 1 / max seats).
     - "Total" label + total "₹X.XX".
     - Button: "Book now" (primary, `w-full`); label becomes "Booking…" while pending; disabled when sold out, event past, or tickets invalid.
+    - For unauthenticated visitors the "Book now" button is disabled with the hint "Sign in to book" (booking requires a user id).
 
 ### 5. My Bookings (`/bookings`) — logged-in only
 - Header: "My Bookings" (h1) + "Refresh" button (outline, with RefreshCw icon).
