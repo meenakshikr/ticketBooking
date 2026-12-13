@@ -60,4 +60,21 @@ describe('Events API - Admin-only creation', () => {
       seatsAvailable: eventPayload.seatsAvailable,
     });
   });
+
+  it('rejects invalid event data with a validation error', async () => {
+    const token = signToken('admin-1', 'admin');
+
+    const res = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ ...eventPayload, name: '' });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Event name is required',
+      },
+    });
+  });
 });
