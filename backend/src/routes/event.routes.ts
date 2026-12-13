@@ -14,15 +14,7 @@ import { addSeatsSchema, searchSchema } from '../validators/event.schema';
 
 const router = Router();
 
-// Every event endpoint requires a valid token; writes require an admin.
-router.use(authenticate);
-
-router.post(
-  '/',
-  requireRole(Roles.Admin),
-  validate(createEventSchema),
-  (req, res, next) => eventController.createEvent(req, res, next),
-);
+// Read endpoints (list, search, get by id) are public.
 router.get('/', (req, res, next) =>
   eventController.getUpcomingEvents(req, res, next),
 );
@@ -34,22 +26,34 @@ router.get(
 router.get('/:id', (req, res, next) =>
   eventController.getEventById(req, res, next),
 );
+
+// Write endpoints require a valid token; writes require an admin.
+router.post(
+  '/',
+  authenticate,
+  requireRole(Roles.Admin),
+  validate(createEventSchema),
+  (req, res, next) => eventController.createEvent(req, res, next),
+);
 router.post(
   '/:eventId/book',
+  authenticate,
   validate(bookTicketsSchema),
   (req, res, next) => bookingController.bookTickets(req, res, next),
 );
 router.put(
   '/:id',
+  authenticate,
   requireRole(Roles.Admin),
   validate(updateEventSchema),
   (req, res, next) => eventController.updateEvent(req, res, next),
 );
-router.delete('/:id', requireRole(Roles.Admin), (req, res, next) =>
+router.delete('/:id', authenticate, requireRole(Roles.Admin), (req, res, next) =>
   eventController.deleteEvent(req, res, next),
 );
 router.post(
   '/:id/add-seats',
+  authenticate,
   requireRole(Roles.Admin),
   validate(addSeatsSchema),
   (req, res, next) => eventController.addSeats(req, res, next),
