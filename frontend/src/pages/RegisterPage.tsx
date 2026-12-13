@@ -28,10 +28,10 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-screen items-center justify-center bg-[#09090E] px-4">
+      <Card className="w-full max-w-md bg-[#12121A] border border-[#1E1E2A] p-8 rounded-2xl">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Create account</CardTitle>
+          <CardTitle className="text-3xl font-bold text-white tracking-tight">Create account</CardTitle>
           <CardDescription>Join to start booking events</CardDescription>
         </CardHeader>
         <CardContent>
@@ -48,16 +48,16 @@ export default function RegisterPage() {
               <Label htmlFor="password">Password (min 8 characters)</Label>
               <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full">
+            {error && <p className="text-sm text-red-400">{error}</p>}
+            <Button type="submit" className="w-full py-3 rounded-xl font-semibold bg-[#7C3AED] hover:bg-[#8B5CF6]">
               Create account
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col space-y-2">
-          <p className="text-sm text-center text-muted-foreground">
+          <p className="text-sm text-center text-zinc-400">
             Already have an account?{' '}
-            <Link to="/login" className="text-indigo-600 hover:underline font-medium">
+            <Link to="/login" className="text-[#A78BFA] hover:underline font-medium">
               Sign in
             </Link>
           </p>

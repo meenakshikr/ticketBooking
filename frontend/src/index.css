@@ -3,4 +3,17 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: #09090e;
+  color: #d4d4d8;
+}
+
+@theme {
+  --color-obsidian: #09090e;
+  --color-ink: #12121a;
+  --color-line: #1e1e2a;
+  --color-violet: #7c3aed;
+  --color-violet-bright: #8b5cf6;
+  --color-violet-soft: #a78bfa;
+  --color-mint: #34d399;
+  --color-amber: #c084fc;
 }

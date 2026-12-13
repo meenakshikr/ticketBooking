@@ -1,113 +1,53 @@
-# GetNGo Frontend — Design Spec
+# GetNGo Frontend — Design Spec (dark theme)
 
-Reference for designing all pages, layouts, and buttons. Based on the current
-React + Vite + Tailwind CSS v4 implementation (src/pages, src/components).
+Updated to the "ultra-modern dark" design (Deep Midnight Obsidian background, dark glass cards, electric violet accents).
 
-## Design tokens (in use)
+## Design tokens (Tailwind v4 arbitrary values)
 
-| Token | Value / usage |
-|---|---|
-| Primary button | indigo-600 (`bg-indigo-600`), hover indigo-700, white text |
-| Outline button | border-input, bg-background, hover bg-accent |
-| Danger button | destructive red background |
-| Status badges | confirmed → green (bg-green-100/text-green-700); cancelled → gray (bg-slate-100/text-slate-500); "Started" → amber (bg-amber-100/text-amber-800) |
-| Prices | `₹{price}` where price is in the smallest currency unit (displayed as `₹X.XX`) |
-| Page heading | `text-3xl font-bold` |
-| Cards | white, rounded-md, border, subtle shadow |
-| Max content width | `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` (pages add their own max-w) |
-| Full-screen loaders | centered text ("Loading…", "Loading events…", etc.) |
+- Page background: `bg-[#09090E]` (set on body via `src/index.css`).
+- Cards / containers: `bg-[#12121A]`, `border border-[#1E1E2A]`, `rounded-xl`.
+- Primary button: `bg-[#7C3AED] text-white hover:bg-[#8B5CF6] shadow-[0_0_15px_rgba(124,58,237,0.25)]`.
+- Outline button: `border border-[#7C3AED]/50 text-[#A78BFA] hover:bg-[#7C3AED]/10`.
+- Badge Confirmed/Available: `bg-[#10B981]/10 text-[#34D399] border border-[#10B981]/20`.
+- Badge Cancelled/Past: `bg-zinc-800/50 text-zinc-400 border border-zinc-700/40`.
+- Badge Started/Upcoming: `bg-[#8B5CF6]/10 text-[#C084FC] border border-[#8B5CF6]/20`.
+- Typography: headings `text-white font-bold tracking-tight`; body `text-zinc-300`; secondary labels `text-zinc-400`.
 
 ## Shared components
 
-### Button (`src/components/ui/button.tsx`)
-Variants: `primary` (indigo, default), `outline`, `danger` (destructive red), `ghost`.
-Sizes: `sm` (h-9 px-3), `md` (h-10 px-4 py-2, default), `lg` (h-11 px-8).
-Common props: `disabled:opacity-50 disabled:pointer-events-none`.
-
-### Navbar (shown on every page)
-- Brand link "Get**NGo**" → `/events`.
-- Not logged in: "Login" (text link) and "Register" (outline button).
-- Logged in: user name shown; "Admin" (outline, only if user is admin) → `/admin`; "My Bookings" (outline) → `/bookings`; "Sign out" button.
-- Public pages: `/events` (list) and `/events/:id` (detail) are readable without login.
-- Protected pages: `/bookings` and `/admin` require auth (empty main area while auth state is loading; unauthenticated users see an empty main area, no redirect in current code).
-
-### Loading / empty states (full-screen, centered)
-- "Loading…" / "Loading events…" / "Loading bookings…" / "Loading event…"
-- Events page empty: centered "No events found."
-- Bookings empty: centered ticket icon + "You have no bookings yet."
-
----
+- `src/index.css` must be imported in `main.tsx` (it was missing — fixed).
+- Button (`src/components/ui/button.tsx`): variants primary (violet), outline (violet outline), danger, ghost; sizes sm/md/lg; rounded-xl.
+- Card: `bg-[#12121A] border border-[#1E1E2A] rounded-xl`.
+- Input: dark container `bg-[#09090E]`, `border-[#1E1E2A]`, `rounded-lg`.
+- Navbar (`src/components/layout/Navbar.tsx`): `h-16 flex items-center justify-between px-6 bg-[#09090E]/90 backdrop-blur-md border-b border-[#1E1E2A] sticky top-0 z-50`.
+  - Left: logo "Get" (white) + "NGo" (#7C3AED) + " ✦"; links "Explore", "Venues"; location pill `[📍 Mumbai ▾]`.
+  - Center: search pill with magnifying glass, placeholder "Search events, artists, venues...".
+  - Right: unauthenticated "Login" (text link) + "Register" (outline pill). Authenticated: admin badge, "My Bookings" (outline with ticket icon), user avatar (initials + name), "Sign out" (text link).
 
 ## Pages
 
-### 1. Login (`/login`)
-- Centered card (`max-w-md`), bg slate-50 page.
-- Card header: heading "Welcome back", description "Sign in to your account".
-- Form fields: **Email address** (input), **Password** (input).
-- Button: "Sign in" (primary, `w-full`).
-- Card footer: "Don't have an account? Create one" (link to `/register`).
+### Events list (`/events`)
+- Header: "Discover Events" (`text-3xl font-bold text-white tracking-tight`) + subtitle "Live experiences, concerts, sports, and theatre near you" (`text-zinc-400 text-sm`).
+- Category chips: [All Events] (active violet), [🎵 Concert], [🎤 Conference], [⚽ Sports], [🎭 Theatre].
+- Filter row container: `grid grid-cols-1 md:grid-cols-6 gap-3 p-4 bg-[#12121A] rounded-xl border border-[#1E1E2A]`; buttons Search (violet), Clear (outline).
+- Event cards: rounded-xl dark card; 16:9 thumbnail placeholder (gradient, event emoji); category overlay badge; title (line-clamp-1); venue/date (text-zinc-400 text-xs); price tag (text-[#A78BFA] font-bold text-lg); status badge (mint for seats available, gray for sold out); "Book 1" primary button; "Sign in to book" hint when unauthenticated.
+- Pagination: "< Prev", "Page X", "Next >".
 
-### 2. Register (`/register`)
-- Centered card (`max-w-md`), bg slate-50 page.
-- Card header: heading "Create account", description "Join to start booking events".
-- Form fields: **Full name**, **Email address**, **Password** ("min 8 characters").
-- Button: "Create account" (primary, `w-full`).
-- Card footer: "Already have an account? Sign in" (link to `/login`).
+### Event detail (`/events/:id`)
+- "← Back to events" (outline pill).
+- Hero banner (dark gradient, rounded-xl) with tag `CONCERT • 3.5 hrs`, title `text-4xl font-extrabold`, subtitle venue • All Ages welcome.
+- Two-column grid (`lg:grid-cols-3`): left card (Event Details: venue, date, seats, price, perks chips [Instant Booking], [E-Ticket Entry], [Food Stalls]); right card (Select Tickets: stepper [-] count [+], summary "N Tickets × ₹X", total ₹Y, "Book Tickets →" violet CTA; "Sign in to book" hint when unauthenticated).
 
-### 3. Events list (`/events`) — logged-in only
-- Header: "Events" (h1) + subtitle "Browse upcoming events and book tickets"; right side shows an "Admin" link if the user is admin.
-- Filter card: form with fields:
-  - "Search name or venue" (text input)
-  - "Category" (select: All, Concert, Conference, Sports, Theatre)
-  - "From" (datetime-local), "To" (datetime-local), "Min price" (number), "Max price" (number)
-  - Buttons: "Search" (primary), "Clear" (outline).
-- Results: responsive grid (1 col → 4 cols) of event cards. Each card: event name (CardTitle), "venue · Category" (category capitalized), date string, "₹X.XX" (price per ticket), "N seats left", and a "Book 1" button (primary, disabled if `seatsAvailable < 1` or event past → shows "Sold out" or "Started"). For unauthenticated visitors the "Book 1" button is disabled with the hint "Sign in to book" (booking requires a user id).
-- Pagination (below grid): "Prev" (outline, disabled on page 1), "Page X", "Next" (outline, disabled when fewer than limit events). Shown only if more pages.
-- Clicking a card navigates to `/events/:id`.
+### My Bookings (`/bookings`)
+- Header: "My Bookings" + description "Your ticket history & active reservations"; Refresh (outline, refresh icon).
+- Booking cards: `bg-[#12121A] border border-[#1E1E2A] rounded-xl p-5`; title "Event {id}…"; details "{N} tickets · booked {date}"; status pill (● Confirmed mint / ● Cancelled gray); total `text-white font-bold text-xl`; "Cancel Booking" (outline); "Cancelling…" + "Never mind" while pending.
 
-### 4. Event detail (`/events/:id`) — logged-in only
-- Top row: "Back to events" (outline, with arrow icon), then event name (h1).
-- Two-column grid (1 col → 2 cols):
-  - Left card: event name (CardTitle); rows with icons: MapPin venue, Calendar date, Ticket seats available; price per ticket "₹X.XX per ticket".
-  - Right card "Book tickets": 
-    - "Tickets" label + stepper: [−] [count] [+] (outline buttons, disabled at min 1 / max seats).
-    - "Total" label + total "₹X.XX".
-    - Button: "Book now" (primary, `w-full`); label becomes "Booking…" while pending; disabled when sold out, event past, or tickets invalid.
-    - For unauthenticated visitors the "Book now" button is disabled with the hint "Sign in to book" (booking requires a user id).
+### Admin — Events (`/admin`)
+- Header "Admin — Events Control" + stats row (34 Events, 1,240 Booked, ₹4.8L Total Revenue).
+- Create New Event form (Code, Name, Venue, Category, Date & time, Price, Seats; "+ Create Event" violet).
+- Event rows: name (+ Started badge if past), venue/date, "₹X • N seats"; "Add seats" input + Add (primary), View (outline), Delete (outline).
 
-### 5. My Bookings (`/bookings`) — logged-in only
-- Header: "My Bookings" (h1) + "Refresh" button (outline, with RefreshCw icon).
-- Booking cards (list, 1 column): 
-  - Left: "Event {id…}" (h3), "{N} ticket(s) · booked {date}".
-  - Right: status badge (confirmed=green, cancelled=gray), total "₹X.XX", and a "Cancel" button (outline). While a booking is being cancelled it shows "Cancelling…" instead of "Cancel"; a "Never mind" button (outline, size sm) appears to abort the pending cancel.
-
-### 6. Admin — Events (`/admin`) — admin only
-- Header: "Admin — Events" (h1) + "Refresh" button (outline, RefreshCw icon).
-- Create event card: form grid (1 col → 4 cols) with fields: "Code", "Name", "Venue", "Category" (select: Concert, Conference, Sports, Theatre), "Date & time" (datetime-local), "Price (smallest currency unit)", "Seats"; submit button "Create event" (primary, spans full width) — label "Creating…" while pending.
-- Event list (cards, 1 column): 
-  - Name (h3) + optional "Started" badge (amber) if past.
-  - "{venue} · {category}", date string, "₹X.XX · N seats".
-  - Per event: "Add seats" input (number) + "Add" button (primary, disabled while pending), "View" button (outline, navigates to `/events/:id`), "Delete" button (outline).
-
-## Navigation summary (all pages)
-- Unauthenticated: brand, Login (text), Register (outline button).
-- Authenticated: brand, Admin (outline, admin only), My Bookings (outline), Sign out (button), user name.
-
-## Common action buttons recap
-| Button | Where | Variant / size | Notes |
-|---|---|---|---|
-| Sign in | Login | primary, full width | |
-| Create account | Register | primary, full width | |
-| Search | Events filter form | primary | |
-| Clear | Events filter form | outline | resets filters |
-| Book 1 | Event card (list) | primary | disabled if sold out / past |
-| Prev / Next | Events pagination | outline | prev disabled on page 1 |
-| Back to events | Event detail | outline | with ArrowLeft icon |
-| Book now | Event detail booking card | primary, full width | shows "Booking…" while pending |
-| Refresh | Bookings, Admin | outline | with RefreshCw icon |
-| Cancel | Booking card | outline | switches to "Cancelling…" while pending; "Never mind" (outline, sm) to abort |
-| Add | Admin add-seats row | primary | disabled while pending |
-| Create event | Admin form | primary, full width | "Creating…" while pending |
-| View | Admin event row | outline | navigates to event detail |
-| Delete | Admin event row | outline | triggers delete mutation |
-| Sign out | Navbar | default button | calls logout, navigates to /login |
+### Auth cards (`/login`, `/register`)
+- Centered on #09090E; card `max-w-md w-full bg-[#12121A] border border-[#1E1E2A] p-8 rounded-2xl`.
+- Login: "Welcome back" / "Sign in to GetNGo"; fields Email address, Password; button "Sign in" (violet). Footer: "Don't have an account? Create one".
+- Register: "Create account" / "Join to start booking events"; fields Full name, Email address, Password (min 8 characters); button "Create account" (violet). Footer: "Already have an account? Sign in".

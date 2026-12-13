@@ -16,15 +16,15 @@ const buttonVariants = (
 ) => {
   const { variant = 'primary', size = 'md', class: className } = props ?? {};
   return cn(
-    'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex items-center justify-center rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
     {
       primary:
-        'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700',
+        'bg-[#7C3AED] text-white shadow-[0_0_15px_rgba(124,58,237,0.25)] hover:bg-[#8B5CF6] hover:shadow-[0_0_20px_rgba(124,58,237,0.4)]',
       outline:
-        'border border-input bg-background hover:bg-accent hover:text-accent-foreground',
+        'border border-[#7C3AED]/50 text-[#A78BFA] hover:bg-[#7C3AED]/10',
       danger:
         'bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90',
-      ghost: 'hover:bg-accent hover:text-accent-foreground',
+      ghost: 'hover:bg-zinc-800/60 hover:text-zinc-200',
     }[variant],
     {
       sm: 'h-9 px-3',

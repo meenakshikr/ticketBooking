@@ -27,11 +27,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-screen items-center justify-center bg-[#09090E] px-4">
+      <Card className="w-full max-w-md bg-[#12121A] border border-[#1E1E2A] p-8 rounded-2xl">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">Welcome back</CardTitle>
-          <CardDescription>Sign in to your account</CardDescription>
+          <CardTitle className="text-3xl font-bold text-white tracking-tight">Welcome back</CardTitle>
+          <CardDescription>Sign in to GetNGo</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -43,16 +43,16 @@ export default function LoginPage() {
               <Label htmlFor="password">Password</Label>
               <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full">
+            {error && <p className="text-sm text-red-400">{error}</p>}
+            <Button type="submit" className="w-full py-3 rounded-xl font-semibold bg-[#7C3AED] hover:bg-[#8B5CF6]">
               Sign in
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col space-y-2">
-          <p className="text-sm text-center text-muted-foreground">
+          <p className="text-sm text-center text-zinc-400">
             Don't have an account?{' '}
-            <Link to="/register" className="text-indigo-600 hover:underline font-medium">
+            <Link to="/register" className="text-[#A78BFA] hover:underline font-medium">
               Create one
             </Link>
           </p>

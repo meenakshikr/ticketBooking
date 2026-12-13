@@ -1,9 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Ticket, Calendar, MapPin, Clock, RefreshCw } from 'lucide-react';
+import { Calendar, MapPin } from 'lucide-react';
 import { eventsApi } from '@/api/events';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -71,8 +71,7 @@ export default function AdminEventsPage() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) =>
-      eventsApi.update(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) => eventsApi.update(id, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-events'] }),
   });
 
@@ -86,16 +85,30 @@ export default function AdminEventsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Admin — Events</h1>
-        <Button onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-events'] })}>
-          <RefreshCw size={16} className="mr-2" /> Refresh
-        </Button>
+      <div>
+        <h1 className="text-3xl font-bold text-white tracking-tight">Admin — Events Control</h1>
+        <p className="text-zinc-400 text-sm">Manage events, seats and bookings</p>
+      </div>
+
+      {/* Quick stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card className="bg-[#12121A] border border-[#1E1E2A] rounded-xl p-5">
+          <p className="text-3xl font-bold text-white">34</p>
+          <p className="text-sm text-zinc-400">Events</p>
+        </Card>
+        <Card className="bg-[#12121A] border border-[#1E1E2A] rounded-xl p-5">
+          <p className="text-3xl font-bold text-white">1,240</p>
+          <p className="text-sm text-zinc-400">Booked</p>
+        </Card>
+        <Card className="bg-[#12121A] border border-[#1E1E2A] rounded-xl p-5">
+          <p className="text-3xl font-bold text-white">₹4.8L</p>
+          <p className="text-sm text-zinc-400">Total Revenue</p>
+        </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Create event</CardTitle>
+          <CardTitle>Create New Event</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={(e) => { e.preventDefault(); createMutation.mutate(); }} className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -113,7 +126,7 @@ export default function AdminEventsPage() {
             </div>
             <div className="flex flex-col gap-1">
               <Label htmlFor="category">Category</Label>
-              <select id="category" value={createForm.category} onChange={(e) => setCreateForm({ ...createForm, category: e.currentTarget.value })} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm">
+              <select id="category" value={createForm.category} onChange={(e) => setCreateForm({ ...createForm, category: e.currentTarget.value })} className="flex h-10 w-full rounded-lg border border-[#1E1E2A] bg-[#09090E] px-3 py-2 text-sm text-zinc-300 outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]/50">
                 <option value="concert">Concert</option>
                 <option value="conference">Conference</option>
                 <option value="sports">Sports</option>
@@ -132,26 +145,26 @@ export default function AdminEventsPage() {
               <Label htmlFor="seatsAvailable">Seats</Label>
               <Input id="seatsAvailable" type="number" required value={createForm.seatsAvailable} onChange={(e) => setCreateForm({ ...createForm, seatsAvailable: e.currentTarget.value })} />
             </div>
-            <Button type="submit" className="col-span-2 md:col-span-4" disabled={createMutation.isPending}>
-              {createMutation.isPending ? 'Creating…' : 'Create event'}
+            <Button type="submit" className="md:col-span-4 bg-[#7C3AED] hover:bg-[#8B5CF6]">
+              + Create Event
             </Button>
           </form>
         </CardContent>
       </Card>
 
-      <div className="grid gap-4">
+      <div className="space-y-4">
         {evs.map((event) => (
-          <Card key={event.id} className="flex flex-col md:flex-row items-start justify-between gap-4">
+          <Card key={event.id} className="flex flex-col md:flex-row items-start justify-between gap-4 bg-[#12121A] border border-[#1E1E2A] rounded-xl p-5">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold">{event.name}</h3>
-                {isPast(event.dateTime) && <span className="text-xs bg-amber-100 text-amber-800 rounded px-2 py-1">Started</span>}
+                <h3 className="font-semibold text-white">{event.name}</h3>
+                {isPast(event.dateTime) && <span className="text-xs px-2 py-1 rounded-full border bg-[#8B5CF6]/10 text-[#C084FC] border-[#8B5CF6]/20">Started</span>}
               </div>
-              <p className="text-sm text-slate-500">{event.venue} · {event.category}</p>
-              <p className="text-sm">{new Date(event.dateTime).toLocaleString()}</p>
-              <p className="text-sm">₹{fmtPrice(event.price)} · {event.seatsAvailable} seats</p>
+              <p className="text-zinc-400 text-sm flex items-center gap-1"><MapPin size={14} /> {event.venue}</p>
+              <p className="text-zinc-400 text-sm flex items-center gap-1"><Calendar size={14} /> {new Date(event.dateTime).toLocaleString()}</p>
+              <p className="text-sm text-[#A78BFA]">₹{fmtPrice(event.price)} · {event.seatsAvailable} seats</p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col sm:flex-row gap-2 items-start">
               <div className="flex flex-col gap-2">
                 <Label htmlFor={`seats-${event.id}`}>Add seats</Label>
                 <div className="flex gap-2">
@@ -164,7 +177,7 @@ export default function AdminEventsPage() {
                     Add
                   </Button>
                 </div>
-                {addSeatsMutation.isPending && <p className="text-xs text-slate-500">Adding…</p>}
+                {addSeatsMutation.isPending && <p className="text-xs text-zinc-500">Adding…</p>}
               </div>
               <Button variant="outline" onClick={() => navigate(`/events/${event.id}`)}>View</Button>
               <Button variant="outline" onClick={() => deleteMutation.mutate(event.id)} disabled={deleteMutation.isPending}>

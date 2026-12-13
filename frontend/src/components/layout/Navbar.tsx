@@ -1,27 +1,51 @@
 import { Link } from 'react-router-dom';
-import { LogOut, ShieldCheck, Ticket, User } from 'lucide-react';
+import { LogOut, ShieldCheck, Ticket } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 
-const outlineSm = 'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50 h-9 px-3';
+const outlineSm = 'inline-flex items-center justify-center rounded-full text-sm border border-[#1E1E2A] bg-zinc-900/60 hover:bg-zinc-800 transition-colors disabled:pointer-events-none disabled:opacity-50';
 
 export const Navbar = () => {
   const { user, token, logout } = useAuth();
 
   const brand = (
-    <Link to="/events" className="font-bold text-xl tracking-tight">
-      Get<span className="text-indigo-600">NGo</span>
+    <Link to="/events" className="font-extrabold text-xl tracking-tight">
+      Get<span className="text-[#7C3AED]">NGo</span>
+      <span className="text-[#A78BFA]"> ✦</span>
     </Link>
+  );
+
+  const locationPill = (
+    <span className="inline-flex items-center gap-1 rounded-full border border-[#7C3AED]/40 px-3 py-1 text-xs text-zinc-300">
+      📍 Mumbai <span className="text-[#A78BFA]">▾</span>
+    </span>
+  );
+
+  const searchPill = (
+    <div className="hidden md:flex items-center gap-2 rounded-full border border-[#1E1E2A] bg-[#12121A] px-4 py-1.5">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" strokeWidth="2" strokeLinecap="round">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        placeholder="Search events, artists, venues..."
+        className="w-48 bg-transparent text-sm text-zinc-300 outline-none placeholder:text-zinc-500"
+      />
+    </div>
   );
 
   if (!token) {
     return (
-      <nav className="flex items-center justify-between px-4 py-3 bg-white border-b">
-        <div className="flex items-center gap-2">{brand}</div>
-        <div className="flex items-center gap-3">
-          <Link to="/login" className="text-sm text-slate-600 hover:text-indigo-600 transition-colors">
-            Login
-          </Link>
+      <nav className="h-16 flex items-center justify-between px-6 bg-[#09090E]/90 backdrop-blur-md border-b border-[#1E1E2A] sticky top-0 z-50">
+        <div className="flex items-center gap-6">
+          {brand}
+          <Link to="/events" className="text-sm text-zinc-300 hover:text-white transition-colors">Explore</Link>
+          <Link to="/events" className="text-sm text-zinc-300 hover:text-white transition-colors">Venues</Link>
+          {locationPill}
+        </div>
+        <div className="flex items-center gap-4">
+          {searchPill}
+          <Link to="/login" className="text-sm text-zinc-300 hover:text-white transition-colors">Login</Link>
           <Link to="/register" className={outlineSm}>
             Register
           </Link>
@@ -31,21 +55,33 @@ export const Navbar = () => {
   }
 
   return (
-    <nav className="flex items-center justify-between px-4 py-3 bg-white border-b">
-      <div className="flex items-center gap-2">{brand}</div>
-      <div className="flex items-center gap-3">
+    <nav className="h-16 flex items-center justify-between px-6 bg-[#09090E]/90 backdrop-blur-md border-b border-[#1E1E2A] sticky top-0 z-50">
+      <div className="flex items-center gap-6">
+        {brand}
+        <Link to="/events" className="text-sm text-zinc-300 hover:text-white transition-colors">Explore</Link>
+        <Link to="/events" className="text-sm text-zinc-300 hover:text-white transition-colors">Venues</Link>
+        {locationPill}
+      </div>
+      <div className="flex items-center gap-4">
+        {searchPill}
         {user?.role === 'admin' && (
-          <Link to="/admin" className={outlineSm}>
-            <ShieldCheck size={16} className="mr-2" /> Admin
-          </Link>
+          <span className="text-xs px-2.5 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-300">
+            Admin
+          </span>
         )}
         <Link to="/bookings" className={outlineSm}>
-          <Ticket size={16} className="mr-2" /> My Bookings
+          <Ticket size={14} className="mr-1.5" /> My Bookings
         </Link>
-        <button onClick={logout} className={outlineSm}>
-          <LogOut size={16} className="mr-2" /> Sign out
+        <div className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7C3AED] text-xs font-bold text-white">
+            {user?.name?.[0]?.toUpperCase() ?? 'A'}
+          </div>
+          <span className="text-sm text-zinc-300">{user?.name}</span>
+          <span className="text-zinc-500">▾</span>
+        </div>
+        <button onClick={logout} className="text-sm text-zinc-300 hover:text-violet-400 transition-colors">
+          Sign out
         </button>
-        <span className="text-xs text-slate-500">{user?.name}</span>
       </div>
     </nav>
   );
