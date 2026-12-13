@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.routes';
 import eventRoutes from './routes/event.routes';
 import bookingRoutes from './routes/booking.routes';
 import { errorHandler } from './middleware/errorHandler';
+import { createAuthRateLimiter } from './middleware/rateLimit';
 
 export const buildApp = () => {
   const app = express();
@@ -22,7 +23,7 @@ export const buildApp = () => {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
-  app.use('/api/auth', authRoutes);
+  app.use('/api/auth', createAuthRateLimiter(), authRoutes);
   app.use('/api/events', eventRoutes);
   app.use('/api/bookings', bookingRoutes);
 
