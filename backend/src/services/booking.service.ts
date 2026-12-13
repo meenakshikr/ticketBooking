@@ -38,6 +38,8 @@ const toPublicBooking = (booking: BookingDocumentLike): PublicBooking => ({
   status: booking.status,
 });
 
+export { toPublicBooking };
+
 const explainUnavailable = async (eventId: string): Promise<never> => {
   const event = await eventRepository.findById(eventId);
 
@@ -117,5 +119,10 @@ export const bookingService = {
 
     await eventRepository.incrementSeats(String(booking.eventId), booking.tickets);
     return toPublicBooking(updated);
+  },
+
+  async getMyBookings(userId: string): Promise<PublicBooking[]> {
+    const bookings = await bookingRepository.findByUser(userId);
+    return bookings.map(toPublicBooking);
   },
 };
