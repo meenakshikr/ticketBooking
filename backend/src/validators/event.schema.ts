@@ -23,6 +23,7 @@ export const createEventSchema = z.object({
     .number()
     .int('Seats must be a whole number')
     .min(0, 'Seats cannot be negative'),
+  imageUrl: z.string().url('Image URL must be a valid URL').optional().or(z.literal('')),
 });
 
 export const updateEventSchema = createEventSchema.partial();
@@ -36,6 +37,7 @@ export const addSeatsSchema = z.object({
 });
 
 export const searchSchema = z.object({
+  q: z.string().trim().optional(),
   name: z.string().trim().optional(),
   venue: z.string().trim().optional(),
   category: z.enum(categories, {
@@ -45,4 +47,6 @@ export const searchSchema = z.object({
   maxPrice: z.coerce.number().int('Price must be a whole number').min(0, 'Price cannot be negative').optional(),
   dateFrom: z.coerce.date({ message: 'Invalid date' }).optional(),
   dateTo: z.coerce.date({ message: 'Invalid date' }).optional(),
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
 });

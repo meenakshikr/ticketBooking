@@ -8,6 +8,7 @@ export interface IEvent extends Document {
   dateTime: Date;
   price: number;
   seatsAvailable: number;
+  imageUrl?: string;
 }
 
 const eventSchema = new Schema(
@@ -45,6 +46,10 @@ const eventSchema = new Schema(
       type: Number,
       required: [true, 'Seats available is required'],
       min: 0,
+    },
+    imageUrl: {
+      type: String,
+      trim: true,
     },
   },
   { timestamps: true },

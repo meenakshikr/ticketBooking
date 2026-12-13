@@ -16,6 +16,11 @@ export const eventRepository = {
   async search(filters: any, skip = 0, limit = 20) {
     const query: any = {};
     
+    if (filters.q) {
+      const escaped = String(filters.q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const match = { $regex: escaped, $options: 'i' };
+      query.$or = [{ name: match }, { venue: match }];
+    }
     if (filters.name) {
       query.name = { $regex: filters.name, $options: 'i' };
     }

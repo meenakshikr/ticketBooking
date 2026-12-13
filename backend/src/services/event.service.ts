@@ -13,9 +13,11 @@ export interface EventInput {
   dateTime: Date;
   price: number;
   seatsAvailable: number;
+  imageUrl?: string;
 }
 
 export interface EventSearchFilters {
+  q?: string;
   name?: string;
   venue?: string;
   category?: string;
@@ -34,6 +36,7 @@ export interface PublicEvent {
   dateTime: Date;
   price: number;
   seatsAvailable: number;
+  imageUrl?: string;
 }
 
 interface EventDocumentLike {
@@ -45,6 +48,7 @@ interface EventDocumentLike {
   dateTime: Date;
   price: number;
   seatsAvailable: number;
+  imageUrl?: string;
 }
 
 const toPublicEvent = (event: EventDocumentLike): PublicEvent => ({
@@ -56,6 +60,7 @@ const toPublicEvent = (event: EventDocumentLike): PublicEvent => ({
   dateTime: event.dateTime,
   price: event.price,
   seatsAvailable: event.seatsAvailable,
+  imageUrl: event.imageUrl,
 });
 
 export const eventService = {
