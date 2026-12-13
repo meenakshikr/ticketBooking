@@ -10,6 +10,7 @@ import {
 } from '../validators/event.schema';
 import { bookingController } from '../controllers/booking.controller';
 import { bookTicketsSchema } from '../validators/booking.schema';
+import { addSeatsSchema } from '../validators/event.schema';
 
 const router = Router();
 
@@ -44,6 +45,12 @@ router.put(
 );
 router.delete('/:id', requireRole(Roles.Admin), (req, res, next) =>
   eventController.deleteEvent(req, res, next),
+);
+router.post(
+  '/:id/add-seats',
+  requireRole(Roles.Admin),
+  validate(addSeatsSchema),
+  (req, res, next) => eventController.addSeats(req, res, next),
 );
 
 export default router;

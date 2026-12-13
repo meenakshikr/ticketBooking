@@ -73,4 +73,16 @@ export const eventController = {
       next(error);
     }
   },
+
+  async addSeats(req: Request, res: Response, next: NextFunction) {
+    try {
+      const event = await eventService.addSeats(
+        String(req.params.id),
+        req.body.seats,
+      );
+      res.json({ success: true, data: event });
+    } catch (error) {
+      next(error);
+    }
+  },
 };

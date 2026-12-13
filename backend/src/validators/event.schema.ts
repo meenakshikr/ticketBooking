@@ -26,3 +26,11 @@ export const createEventSchema = z.object({
 });
 
 export const updateEventSchema = createEventSchema.partial();
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .coerce
+    .number()
+    .int('Seats must be a whole number')
+    .min(1, 'Seats must be at least 1'),
+});

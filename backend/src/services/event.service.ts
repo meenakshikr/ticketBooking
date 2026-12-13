@@ -1,4 +1,8 @@
-import { ConflictError, NotFoundError } from '../errors/AppError';
+import {
+  BadRequestError,
+  ConflictError,
+  NotFoundError,
+} from '../errors/AppError';
 import { eventRepository } from '../repositories/event.repository';
 
 export interface EventInput {
@@ -110,5 +114,22 @@ export const eventService = {
     if (!deleted) {
       throw new NotFoundError('Event not found');
     }
+  },
+
+  async addSeats(eventId: string, seats: number): Promise<PublicEvent> {
+    if (!Number.isInteger(seats) || seats < 1) {
+      throw new BadRequestError('Seats must be a positive whole number');
+    }
+
+    const event = await eventRepository.findById(eventId);
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+
+    const updated = await eventRepository.incrementSeats(eventId, seats);
+    if (!updated) {
+      throw new NotFoundError('Event not found');
+    }
+    return toPublicEvent(updated);
   },
 };
