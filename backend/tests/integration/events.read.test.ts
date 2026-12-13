@@ -19,11 +19,12 @@ const event = (overrides: Record<string, unknown> = {}) => ({
 const bearer = () => `Bearer ${signToken('user-1', 'user')}`;
 
 describe('Events API - Listing', () => {
-  it('requires authentication', async () => {
+  it('allows unauthenticated access to the upcoming list', async () => {
     const res = await request(app).get('/api/events');
 
-    expect(res.status).toBe(401);
-    expect(res.body.error.code).toBe('UNAUTHORIZED');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(Array.isArray(res.body.data)).toBe(true);
   });
 
   it('returns only upcoming events, soonest first', async () => {
@@ -88,6 +89,15 @@ describe('Events API - Fetch by id', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.code).toBe('BY-ID');
+  });
+
+  it('returns the requested event without authentication', async () => {
+    const created = await eventService.createEvent(event({ code: 'BY-ID-PUBLIC' }));
+
+    const res = await request(app).get(`/api/events/${created.id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.code).toBe('BY-ID-PUBLIC');
   });
 
   it('returns 404 for an unknown event id', async () => {

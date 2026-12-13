@@ -19,6 +19,18 @@ const event = (overrides: Record<string, unknown> = {}) => ({
 const bearer = () => `Bearer ${signToken('user-1', 'user')}`;
 
 describe('Events API - Search', () => {
+  it('allows unauthenticated access', async () => {
+    await eventService.createEvent(
+      event({ code: 'S-PUB', name: 'Public Event', venue: 'Open Venue' }),
+    );
+
+    const res = await request(app).get('/api/events/search?name=Public');
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.map((e: { code: string }) => e.code)).toEqual(['S-PUB']);
+  });
+
   it('filters by name, venue, category, price and date', async () => {
     await eventService.createEvent(
       event({
