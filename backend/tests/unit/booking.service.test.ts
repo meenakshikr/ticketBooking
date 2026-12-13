@@ -1,8 +1,10 @@
 import { Types } from 'mongoose';
 import { Booking } from 'src/models/booking.model';
 import { Event } from 'src/models/event.model';
+import { bookingRepository } from 'src/repositories/booking.repository';
 import { eventService } from 'src/services/event.service';
 import { bookingService } from 'src/services/booking.service';
+import { BookingStatus } from 'src/constants/bookingStatus';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -127,5 +129,94 @@ describe('Booking Service', () => {
     });
     expect(await seatsOf(event.id)).toBe(0);
     expect(await Booking.countDocuments({ eventId: event.id })).toBe(1);
+  });
+
+  const otherUser = new Types.ObjectId().toString();
+
+  describe('Cancel', () => {
+    it('cancels a confirmed booking and returns the seats', async () => {
+      const event = await createEvent({ seatsAvailable: 10 });
+      const booking = await bookingService.book(userId, event.id, 3);
+
+      const cancelled = await bookingService.cancelBooking(userId, booking.id);
+
+      expect(cancelled).toMatchObject({
+        id: booking.id,
+        status: 'cancelled',
+      });
+      expect(await seatsOf(event.id)).toBe(10);
+    });
+
+    it('lets only the owner cancel (403 otherwise)', async () => {
+      const event = await createEvent();
+      const booking = await bookingService.book(userId, event.id, 1);
+
+      const error = await bookingService
+        .cancelBooking(otherUser, booking.id)
+        .catch((e: unknown) => e);
+
+      expect(error).toMatchObject({
+        statusCode: 403,
+        code: 'FORBIDDEN',
+      });
+      const stored = await Booking.findById(booking.id).lean();
+      expect(stored!.status).toBe('confirmed');
+      expect(await seatsOf(event.id)).toBe(9);
+    });
+
+    it('never cancels twice (second cancel returns 409)', async () => {
+      const event = await createEvent();
+      const booking = await bookingService.book(userId, event.id, 1);
+
+      await bookingService.cancelBooking(userId, booking.id);
+
+      const error = await bookingService
+        .cancelBooking(userId, booking.id)
+        .catch((e: unknown) => e);
+
+      expect(error).toMatchObject({
+        statusCode: 409,
+        code: 'CONFLICT',
+        message: 'Booking already cancelled',
+      });
+      expect(await seatsOf(event.id)).toBe(10);
+    });
+
+    it('rejects cancelling a booking for an event that already started', async () => {
+      const event = await createEvent({
+        dateTime: new Date(Date.now() - HOUR),
+      });
+      // Book() rejects past events, so create the booking directly.
+      const booking = await bookingRepository.create({
+        userId,
+        eventId: event.id,
+        tickets: 1,
+        totalPrice: 2500,
+        bookedAt: new Date(),
+        status: BookingStatus.Confirmed,
+      });
+
+      const error = await bookingService
+        .cancelBooking(userId, String(booking._id))
+        .catch((e: unknown) => e);
+
+      expect(error).toMatchObject({
+        statusCode: 400,
+        code: 'EVENT_STARTED',
+      });
+      expect(await seatsOf(event.id)).toBe(10);
+    });
+
+    it('returns 404 for an unknown booking', async () => {
+      const error = await bookingService
+        .cancelBooking(userId, new Types.ObjectId().toString())
+        .catch((e: unknown) => e);
+
+      expect(error).toMatchObject({
+        statusCode: 404,
+        code: 'NOT_FOUND',
+        message: 'Booking not found',
+      });
+    });
   });
 });
