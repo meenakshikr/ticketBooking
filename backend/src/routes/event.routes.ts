@@ -10,7 +10,7 @@ import {
 } from '../validators/event.schema';
 import { bookingController } from '../controllers/booking.controller';
 import { bookTicketsSchema } from '../validators/booking.schema';
-import { addSeatsSchema } from '../validators/event.schema';
+import { addSeatsSchema, searchSchema } from '../validators/event.schema';
 
 const router = Router();
 
@@ -26,8 +26,10 @@ router.post(
 router.get('/', (req, res, next) =>
   eventController.getUpcomingEvents(req, res, next),
 );
-router.get('/search', (req, res, next) =>
-  eventController.searchEvents(req, res, next),
+router.get(
+  '/search',
+  validate(searchSchema, 'query'),
+  (req, res, next) => eventController.searchEvents(req, res, next),
 );
 router.get('/:id', (req, res, next) =>
   eventController.getEventById(req, res, next),

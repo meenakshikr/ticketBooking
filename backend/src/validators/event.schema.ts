@@ -34,3 +34,15 @@ export const addSeatsSchema = z.object({
     .int('Seats must be a whole number')
     .min(1, 'Seats must be at least 1'),
 });
+
+export const searchSchema = z.object({
+  name: z.string().trim().optional(),
+  venue: z.string().trim().optional(),
+  category: z.enum(categories, {
+    message: 'Category must be concert, conference, sports or theatre',
+  }).optional(),
+  minPrice: z.coerce.number().int('Price must be a whole number').min(0, 'Price cannot be negative').optional(),
+  maxPrice: z.coerce.number().int('Price must be a whole number').min(0, 'Price cannot be negative').optional(),
+  dateFrom: z.coerce.date({ message: 'Invalid date' }).optional(),
+  dateTo: z.coerce.date({ message: 'Invalid date' }).optional(),
+});
