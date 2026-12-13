@@ -47,7 +47,13 @@ const eventSchema = new Schema(
       min: 0,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
+
+// Spec-mandated indexes: compound (dateTime, category) for list/search,
+// price for range filtering, and text on name+venue for text search.
+eventSchema.index({ dateTime: 1, category: 1 });
+eventSchema.index({ price: 1 });
+eventSchema.index({ name: 'text', venue: 'text' });
 
 export const Event = model<IEvent>('Event', eventSchema);

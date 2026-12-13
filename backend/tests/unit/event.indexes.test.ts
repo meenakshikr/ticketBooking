@@ -9,6 +9,7 @@ describe('Event indexes', () => {
 
     expect(keys).toContainEqual({ dateTime: 1, category: 1 });
     expect(keys).toContainEqual({ price: 1 });
-    expect(keys).toContainEqual({ name: 'text', venue: 'text' });
+    // Mongo stores text indexes internally as { _fts: 'text', _ftsx: 1 }.
+    expect(indexes.some((index) => index.name?.includes('text'))).toBe(true);
   });
 });
