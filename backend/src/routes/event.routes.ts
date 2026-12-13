@@ -8,6 +8,8 @@ import {
   createEventSchema,
   updateEventSchema,
 } from '../validators/event.schema';
+import { bookingController } from '../controllers/booking.controller';
+import { bookTicketsSchema } from '../validators/booking.schema';
 
 const router = Router();
 
@@ -28,6 +30,11 @@ router.get('/search', (req, res, next) =>
 );
 router.get('/:id', (req, res, next) =>
   eventController.getEventById(req, res, next),
+);
+router.post(
+  '/:eventId/book',
+  validate(bookTicketsSchema),
+  (req, res, next) => bookingController.bookTickets(req, res, next),
 );
 router.put(
   '/:id',
