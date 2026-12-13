@@ -71,4 +71,67 @@ describe('Bookings API - Book tickets', () => {
     const stored = await Event.findById(event.id).lean();
     expect(stored!.seatsAvailable).toBe(7);
   });
+
+  it('cancels a booking and returns the seats', async () => {
+    const event = await createEvent({ seatsAvailable: 10 });
+
+    const created = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', bearer())
+      .send({ tickets: 2 });
+    expect(created.status).toBe(201);
+    const bookingId = created.body.data.id;
+
+    const res = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('Authorization', bearer());
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('cancelled');
+    expect(await Event.findById(event.id).lean()).toMatchObject({
+      seatsAvailable: 10,
+    });
+  });
+
+  it('forbids cancelling another users booking', async () => {
+    const event = await createEvent();
+
+    const created = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set('Authorization', bearer())
+      .send({ tickets: 1 });
+    const bookingId = created.body.data.id;
+
+    const other = `Bearer ${signToken(new (require('mongoose').Types.ObjectId)().toString(), 'user')}`;
+
+    const res = await request(app)
+      .post(`/api/bookings/${bookingId}/cancel`)
+      .set('Authorization', other);
+
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('FORBIDDEN');
+  });
+
+  it('lists my bookings', async () => {
+    const event1 = await createEvent({ code: 'ME-1' });
+    const event2 = await createEvent({ code: 'ME-2' });
+
+    await request(app)
+      .post(`/api/events/${event1.id}/book`)
+      .set('Authorization', bearer())
+      .send({ tickets: 1 });
+    await request(app)
+      .post(`/api/events/${event2.id}/book`)
+      .set('Authorization', bearer())
+      .send({ tickets: 1 });
+
+    const res = await request(app)
+      .get('/api/bookings/me')
+      .set('Authorization', bearer());
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((b: { eventId: string }) => b.eventId).sort()).toEqual(
+      [event1.id, event2.id].sort(),
+    );
+  });
 });
