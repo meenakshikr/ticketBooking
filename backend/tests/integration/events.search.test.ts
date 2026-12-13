@@ -71,4 +71,18 @@ describe('Events API - Search', () => {
     const to = new Date(Date.now() + 2.5 * DAY).toISOString();
     expect(await codes(`dateFrom=${from}&dateTo=${to}`)).toEqual(['S-TECH']);
   });
+
+  it('rejects an invalid search category', async () => {
+    const res = await request(app)
+      .get('/api/events/search?category=bogus')
+      .set('Authorization', bearer());
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Category must be concert, conference, sports or theatre',
+      },
+    });
+  });
 });
