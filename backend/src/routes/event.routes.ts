@@ -3,14 +3,22 @@ import { Roles } from '../constants/roles';
 import { eventController } from '../controllers/event.controller';
 import { authenticate } from '../middleware/authenticate';
 import { requireRole } from '../middleware/requireRole';
+import { validate } from '../middleware/validate';
+import {
+  createEventSchema,
+  updateEventSchema,
+} from '../validators/event.schema';
 
 const router = Router();
 
 // Every event endpoint requires a valid token; writes require an admin.
 router.use(authenticate);
 
-router.post('/', requireRole(Roles.Admin), (req, res, next) =>
-  eventController.createEvent(req, res, next),
+router.post(
+  '/',
+  requireRole(Roles.Admin),
+  validate(createEventSchema),
+  (req, res, next) => eventController.createEvent(req, res, next),
 );
 router.get('/', (req, res, next) =>
   eventController.getUpcomingEvents(req, res, next),
@@ -21,8 +29,11 @@ router.get('/search', (req, res, next) =>
 router.get('/:id', (req, res, next) =>
   eventController.getEventById(req, res, next),
 );
-router.put('/:id', requireRole(Roles.Admin), (req, res, next) =>
-  eventController.updateEvent(req, res, next),
+router.put(
+  '/:id',
+  requireRole(Roles.Admin),
+  validate(updateEventSchema),
+  (req, res, next) => eventController.updateEvent(req, res, next),
 );
 router.delete('/:id', requireRole(Roles.Admin), (req, res, next) =>
   eventController.deleteEvent(req, res, next),
