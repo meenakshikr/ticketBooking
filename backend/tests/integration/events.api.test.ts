@@ -5,12 +5,23 @@ import { eventService } from 'src/services/event.service';
 import { signToken } from 'src/utils/jwt';
 
 describe('Events API - Admin-only creation', () => {
+  const baseEvent = (overrides: Record<string, unknown> = {}) => ({
+    code: 'EVT-A',
+    name: 'Event A',
+    venue: 'Grand Hall',
+    category: 'concert',
+    dateTime: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    price: 1000,
+    seatsAvailable: 50,
+    ...overrides,
+  });
+
   const eventPayload = {
     code: 'EVT-100',
     name: 'Rock Night',
     venue: 'Madison Square Garden',
     category: 'concert',
-    dateTime: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    dateTime: new Date(Date.now() + 24 * 60 * 60 * 1000),
     price: 5000,
     seatsAvailable: 100,
   };
@@ -105,7 +116,7 @@ describe('Events API - Admin-only creation', () => {
 
     it('adds seats for an admin', async () => {
       const created = await eventService.createEvent(
-        event({ code: 'SEATS-1', seatsAvailable: 3 }),
+        baseEvent({ code: 'SEATS-1', seatsAvailable: 3 }),
       );
 
       const res = await request(app)
@@ -124,7 +135,7 @@ describe('Events API - Admin-only creation', () => {
     });
 
     it('rejects a non-positive seat count', async () => {
-      const created = await eventService.createEvent(event({ code: 'SEATS-2' }));
+      const created = await eventService.createEvent(baseEvent({ code: 'SEATS-2' }));
 
       const res = await request(app)
         .post(`/api/events/${created.id}/add-seats`)
