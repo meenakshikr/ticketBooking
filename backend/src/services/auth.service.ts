@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { Roles } from '../constants/roles';
+import { ConflictError } from '../errors/AppError';
 import { userRepository } from '../repositories/user.repository';
 
 export const authService = {
@@ -8,6 +9,11 @@ export const authService = {
     email: string;
     password: string;
   }): Promise<Record<string, unknown>> {
+    const existingUser = await userRepository.findByEmail(data.email);
+    if (existingUser) {
+      throw new ConflictError('Email already registered');
+    }
+
     const passwordHash = await bcrypt.hash(data.password, 10);
 
     const user = await userRepository.create({
