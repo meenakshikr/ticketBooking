@@ -11,6 +11,16 @@ export interface EventInput {
   seatsAvailable: number;
 }
 
+export interface EventSearchFilters {
+  name?: string;
+  venue?: string;
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  dateFrom?: string;
+  dateTo?: string;
+}
+
 export interface PublicEvent {
   id: string;
   code: string;
@@ -61,11 +71,12 @@ export const eventService = {
   },
 
   async search(
-    _filters: unknown,
-    _skip = 0,
-    _limit = 20,
-  ): Promise<unknown[]> {
-    throw new Error('Not implemented');
+    filters: EventSearchFilters,
+    skip = 0,
+    limit = 20,
+  ): Promise<PublicEvent[]> {
+    const events = await eventRepository.search(filters, skip, limit);
+    return events.map(toPublicEvent);
   },
 
   async getById(id: string): Promise<PublicEvent> {

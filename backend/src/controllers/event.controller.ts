@@ -1,5 +1,8 @@
 import { NextFunction, Request, Response } from 'express';
-import { eventService } from '../services/event.service';
+import {
+  EventSearchFilters,
+  eventService,
+} from '../services/event.service';
 
 const pagination = (req: Request) => {
   const page = Math.max(1, Number(req.query.page) || 1);
@@ -30,7 +33,11 @@ export const eventController = {
   async searchEvents(req: Request, res: Response, next: NextFunction) {
     try {
       const { page, limit, skip } = pagination(req);
-      const events = await eventService.search(req.query, skip, limit);
+      const events = await eventService.search(
+        req.query as unknown as EventSearchFilters,
+        skip,
+        limit,
+      );
       res.json({ success: true, data: events, meta: { page, limit } });
     } catch (error) {
       next(error);
