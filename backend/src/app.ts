@@ -1,0 +1,33 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import morgan from 'morgan';
+import authRoutes from './routes/auth.routes';
+import eventRoutes from './routes/event.routes';
+import bookingRoutes from './routes/booking.routes';
+import { errorHandler } from './middleware/errorHandler';
+
+export const buildApp = () => {
+  const app = express();
+
+  // Security & parsing middleware
+  app.use(helmet());
+  app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
+  app.use(express.json());
+  if (process.env.NODE_ENV !== 'test') {
+    app.use(morgan('dev'));
+  }
+
+  // Routes
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+  app.use('/api/auth', authRoutes);
+  app.use('/api/events', eventRoutes);
+  app.use('/api/bookings', bookingRoutes);
+
+  // Error handler must be registered last
+  app.use(errorHandler);
+
+  return app;
+};
