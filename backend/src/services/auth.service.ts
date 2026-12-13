@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { Roles } from '../constants/roles';
-import { ConflictError } from '../errors/AppError';
+import { ConflictError, UnauthorizedError } from '../errors/AppError';
 import { userRepository } from '../repositories/user.repository';
 import { signToken } from '../utils/jwt';
 
@@ -38,12 +38,12 @@ export const authService = {
   ): Promise<Record<string, unknown>> {
     const user = await userRepository.findByEmail(email);
     if (!user) {
-      throw new Error('Invalid email or password');
+      throw new UnauthorizedError('Invalid email or password');
     }
 
     const passwordMatches = await bcrypt.compare(password, user.passwordHash);
     if (!passwordMatches) {
-      throw new Error('Invalid email or password');
+      throw new UnauthorizedError('Invalid email or password');
     }
 
     return {
