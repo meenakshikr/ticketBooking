@@ -24,4 +24,25 @@ describe('Auth Service - Register', () => {
     expect(storedUser!.passwordHash).not.toBe(userData.password);
     expect(await bcrypt.compare(userData.password, storedUser!.passwordHash)).toBe(true);
   });
+
+  it('rejects a duplicate email with a 409 conflict', async () => {
+    const userData = {
+      name: 'Jane Doe',
+      email: 'jane@example.com',
+      password: 'password123',
+    };
+
+    await authService.register(userData);
+
+    const error = await authService
+      .register({ ...userData, name: 'Jane Duplicate' })
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({
+      statusCode: 409,
+      code: 'CONFLICT',
+      message: 'Email already registered',
+    });
+    expect(await User.countDocuments({ email: userData.email })).toBe(1);
+  });
 });
