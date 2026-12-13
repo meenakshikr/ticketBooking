@@ -47,6 +47,30 @@ export const eventRepository = {
     return Event.findById(id).lean();
   },
 
+  /**
+   * Atomically reserves seats only when the event is still upcoming and has
+   * enough left, so concurrent bookings can never oversell.
+   */
+  async decrementSeats(eventId: string, tickets: number) {
+    return Event.findOneAndUpdate(
+      {
+        _id: eventId,
+        dateTime: { $gt: new Date() },
+        seatsAvailable: { $gte: tickets },
+      },
+      { $inc: { seatsAvailable: -tickets } },
+      { new: true },
+    ).lean();
+  },
+
+  async incrementSeats(eventId: string, tickets: number) {
+    return Event.findByIdAndUpdate(
+      eventId,
+      { $inc: { seatsAvailable: tickets } },
+      { new: true },
+    ).lean();
+  },
+
   async create(data: any) {
     const event = new Event(data);
     return event.save();
