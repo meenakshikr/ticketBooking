@@ -10,10 +10,9 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "types": ["node", "vitest/globals"],
-    "baseUrl": ".",
     "paths": {
-      "src/*": ["src/*"],
-      "tests/*": ["tests/*"]
+      "src/*": ["./src/*"],
+      "tests/*": ["./tests/*"]
     }
   },
   "include": ["src", "tests"]
