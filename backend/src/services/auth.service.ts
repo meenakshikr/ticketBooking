@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { Roles } from '../constants/roles';
 import { ConflictError } from '../errors/AppError';
 import { userRepository } from '../repositories/user.repository';
+import { signToken } from '../utils/jwt';
 
 export const authService = {
   async register(data: {
@@ -32,9 +33,25 @@ export const authService = {
   },
 
   async login(
-    _email: string,
-    _password: string,
+    email: string,
+    password: string,
   ): Promise<Record<string, unknown>> {
-    throw new Error('Not implemented');
+    const user = await userRepository.findByEmail(email);
+    if (!user) {
+      throw new Error('Invalid email or password');
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+    if (!passwordMatches) {
+      throw new Error('Invalid email or password');
+    }
+
+    return {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      token: signToken(String(user._id), user.role),
+    };
   },
 };
