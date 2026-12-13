@@ -34,21 +34,41 @@ export interface AddSeatsRequest {
   seats: number;
 }
 
+interface EventEnvelope {
+  success: boolean;
+  data: Event | Event[];
+  meta?: { page: number; limit: number };
+}
+
 export const eventsApi = {
-  list: (params?: Record<string, string | number>) =>
-    api.get<Paginated<Event>>('/events', { params }).then((r) => r.data),
-  search: (filters: EventFilters, params?: Record<string, string | number>) =>
-    api
-      .get<Paginated<Event>>('/events/search', {
-        params: { ...filters, ...params },
-      })
-      .then((r) => r.data),
-  get: (id: string) => api.get<Event>(`/events/${id}`).then((r) => r.data),
-  create: (data: CreateEventRequest) =>
-    api.post<Event>('/events', data).then((r) => r.data),
-  update: (id: string, data: UpdateEventRequest) =>
-    api.patch<Event>(`/events/${id}`, data).then((r) => r.data),
-  remove: (id: string) => api.delete(`/events/${id}`).then((r) => r.data),
-  addSeats: (id: string, data: AddSeatsRequest) =>
-    api.post<Event>(`/events/${id}/add-seats`, data).then((r) => r.data),
+  list: async (params?: Record<string, string | number>) => {
+    const r = await api.get<EventEnvelope>('/events', { params });
+    return { data: r.data.data as Event[], meta: r.data.meta ?? { page: 1, limit: 12 } };
+  },
+  search: async (filters: EventFilters, params?: Record<string, string | number>) => {
+    const r = await api.get<EventEnvelope>('/events/search', {
+      params: { ...filters, ...params },
+    });
+    return { data: r.data.data as Event[], meta: r.data.meta ?? { page: 1, limit: 12 } };
+  },
+  get: async (id: string) => {
+    const r = await api.get<EventEnvelope>(`/events/${id}`);
+    return r.data.data as Event;
+  },
+  create: async (data: CreateEventRequest) => {
+    const r = await api.post<EventEnvelope>('/events', data);
+    return r.data.data as Event;
+  },
+  update: async (id: string, data: UpdateEventRequest) => {
+    const r = await api.patch<EventEnvelope>(`/events/${id}`, data);
+    return r.data.data as Event;
+  },
+  remove: async (id: string) => {
+    const r = await api.delete<EventEnvelope>(`/events/${id}`);
+    return r.data.data as Event;
+  },
+  addSeats: async (id: string, data: AddSeatsRequest) => {
+    const r = await api.post<EventEnvelope>(`/events/${id}/add-seats`, data);
+    return r.data.data as Event;
+  },
 };

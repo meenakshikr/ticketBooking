@@ -18,8 +18,15 @@ export interface AuthResponse {
 }
 
 export const authApi = {
-  register: (data: RegisterRequest) =>
-    api.post<AuthResponse>('/auth/register', data).then((r) => r.data),
-  login: (data: LoginRequest) =>
-    api.post<AuthResponse>('/auth/login', data).then((r) => r.data),
+  register: async (data: RegisterRequest): Promise<AuthResponse> => {
+    const r = await api.post('/auth/register', data);
+    const payload = r.data.data as User;
+    return { user: payload, token: '' };
+  },
+  login: async (data: LoginRequest): Promise<AuthResponse> => {
+    const r = await api.post('/auth/login', data);
+    const payload = r.data.data as User & { token: string };
+    const { token, ...user } = payload;
+    return { user, token };
+  },
 };

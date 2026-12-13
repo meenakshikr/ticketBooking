@@ -53,9 +53,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       email,
       password,
     });
-    localStorage.setItem('token', data.token);
+    if (data.token) {
+      localStorage.setItem('token', data.token);
+      setToken(data.token);
+    }
     localStorage.setItem('user', JSON.stringify(data.user));
-    setToken(data.token);
     setUser(data.user);
     navigate('/events');
   };
