@@ -28,4 +28,19 @@ describe('Event Service - Create', () => {
     expect(stored).not.toBeNull();
     expect(stored!.name).toBe(eventData.name);
   });
+
+  it('rejects a duplicate event code with a conflict', async () => {
+    await eventService.createEvent(eventData);
+
+    const error = await eventService
+      .createEvent({ ...eventData, name: 'Duplicate Night' })
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({
+      statusCode: 409,
+      code: 'CONFLICT',
+      message: 'Event code already exists',
+    });
+    expect(await Event.countDocuments({ code: eventData.code })).toBe(1);
+  });
 });
