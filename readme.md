@@ -14,6 +14,17 @@ get-n-go/
 └── frontend/                 React 18, Vite, Tailwind CSS v4, TanStack Query
 ```
 
+## Live Demo
+
+- **Frontend (Vercel):** https://ticket-booking-three-beige.vercel.app/
+- **Backend (Render):** https://ticketbooking-vrb3.onrender.com (health: https://ticketbooking-vrb3.onrender.com/api/health)
+
+**Demo admin (for reviewers):**
+- Email: `test1@gmail.com`
+- Password: `goodtogo`
+
+> **Note (Render cold start):** the backend runs on Render’s free tier. If it hasn’t been used recently, the first request may take ~30–60 seconds to wake up. Retry once if you see a timeout/network error on first load.
+
 ## Stack
 
 | Layer | Technology |
@@ -138,19 +149,31 @@ npm test               # vitest run (jsdom)
 npm run build          # tsc + vite build
 ```
 
-The frontend calls `VITE_API_BASE_URL` (defaults to
-`http://localhost:5000/api`). Run the backend on port 5000 and open the
-frontend; both share `CLIENT_ORIGIN` for CORS.
+The frontend calls `VITE_API_URL` (defaults to
+`http://localhost:5000/api`; `VITE_API_BASE_URL` is also supported). Run the
+backend on port 5000 and open the frontend; both share `CLIENT_ORIGIN` for
+CORS.
 
 ### Environment variables
 
+**Backend (`backend/.env`):**
+
 | Variable | Example | Notes |
 |----------|---------|-------|
-| PORT | 5000 | Backend port |
-| MONGO_URI | mongodb://127.0.0.1:27017/event_booking | Real MongoDB for the app |
+| PORT | 5000 | Backend port (Render sets this automatically) |
+| MONGO_URI | mongodb://127.0.0.1:27017/event_booking | Real MongoDB for the app (Atlas URI in prod) |
 | JWT_SECRET | change-me-to-a-long-random-string | Required |
 | JWT_EXPIRES_IN | 1d | Token expiry |
-| CLIENT_ORIGIN | http://localhost:5173 | CORS origin for the frontend |
+| CLIENT_ORIGIN | http://localhost:5173 | CORS origin for the frontend (set to Vercel URL in prod) |
+| ADMIN_EMAIL | admin@example.com | Used by `npm run seed:admin` (optional) |
+| ADMIN_PASSWORD | change-me | Used by `npm run seed:admin` (optional) |
+| ADMIN_NAME | Admin | Used by `npm run seed:admin` (optional) |
+
+**Frontend (`frontend/.env`):**
+
+| Variable | Example | Notes |
+|----------|---------|-------|
+| VITE_API_URL | http://localhost:5000/api | Backend API base URL (used in prod/Vercel). `VITE_API_BASE_URL` is also supported as a fallback. |
 
 Commit `.env.example`, never `.env`.
 
@@ -197,7 +220,7 @@ cd ../frontend
 npm test             # Vitest + jsdom + React Testing Library
 ```
 
-Current suite: backend 61 tests, frontend 3 tests, all green, `tsc --noEmit`
+Current suite: backend 66 tests (14 files), frontend 3 tests (2 files), all green, `tsc --noEmit`
 clean on both sides.
 
 ## Concurrency proof
@@ -205,6 +228,27 @@ clean on both sides.
 `tests/unit/booking.service.test.ts` runs two concurrent bookings for the last
 remaining seat and asserts exactly one succeeds and `seatsAvailable` is 0 —
 validating the atomic conditional update under load.
+
+## Deployment
+
+**Database (MongoDB Atlas):** create a free M0 cluster, create a DB user (password URL-encoded in the URI), allow network access `0.0.0.0/0` (Render uses dynamic IPs), and copy the `mongodb+srv://...` connection string (include a DB name like `/event_booking`).
+
+**Backend (Render Web Service):**
+- Root Directory: `backend`
+- Build Command: `npm install && npm run build`
+- Start Command: `npm start`
+- Health Check Path: `/api/health`
+- Env vars: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=1d`, `CLIENT_ORIGIN` (exact Vercel frontend URL), `NODE_VERSION=22` (plus optional `ADMIN_EMAIL`/`ADMIN_PASSWORD`/`ADMIN_NAME` for seeding)
+- After first deploy, seed an admin once (Render Shell, from `backend`): `npm run seed:admin:prod`
+
+**Frontend (Vercel):**
+- Root Directory: `frontend`
+- Build Command: `npm run build`
+- Output Directory: `dist`
+- Env var: `VITE_API_URL=https://<your-render-backend>/api`
+- `frontend/vercel.json` includes an SPA rewrite so React Router routes work on refresh.
+
+**Connect & verify:** set backend `CLIENT_ORIGIN` to the deployed Vercel URL, redeploy backend, then verify register/login, create event (admin), book, and cancel on the live app.
 
 ## My AI Usage
 
@@ -251,7 +295,7 @@ picker, my bookings, admin) here before submission.
 
 ## Deliverables
 
-- Public repo URL or git bundle (`git bundle create get-n-go.bundle --all`, then `git bundle verify`)
+- Public repo: https://github.com/meenakshikr/ticketBooking
 - This README with architecture, concurrency, setup, env vars, API reference, tests/coverage, and "My AI Usage"
-- `prompts/` with every raw AI session export
-- Optional: live deployment (backend render/Render, frontend Vercel/Netlify, MongoDB Atlas)
+- `prompts/` with AI session exports (see `prompts/README.md`)
+- Live deployment: frontend https://ticket-booking-three-beige.vercel.app/ , backend https://ticketbooking-vrb3.onrender.com (MongoDB Atlas)
