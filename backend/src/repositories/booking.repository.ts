@@ -22,4 +22,8 @@ export const bookingRepository = {
   async findByUser(userId: string) {
     return Booking.find({ userId }).sort({ bookedAt: -1 }).lean();
   },
+
+  async update(id: string, data: any) {
+    return Booking.findByIdAndUpdate(id, data, { new: true }).lean();
+  },
 };

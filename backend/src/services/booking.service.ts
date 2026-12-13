@@ -1,4 +1,9 @@
-import { BadRequestError, ConflictError, NotFoundError } from '../errors/AppError';
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from '../errors/AppError';
 import { BookingStatus } from '../constants/bookingStatus';
 import { eventRepository } from '../repositories/event.repository';
 import { bookingRepository } from '../repositories/booking.repository';
@@ -77,5 +82,40 @@ export const bookingService = {
     }
 
     return toPublicBooking(booking);
+  },
+
+  async cancelBooking(
+    userId: string,
+    bookingId: string,
+  ): Promise<PublicBooking> {
+    const booking = await bookingRepository.findById(bookingId);
+    if (!booking) {
+      throw new NotFoundError('Booking not found');
+    }
+    if (String(booking.userId) !== userId) {
+      throw new ForbiddenError('You can only cancel your own bookings');
+    }
+    if (booking.status === BookingStatus.Cancelled) {
+      throw new ConflictError('Booking already cancelled');
+    }
+
+    const event = await eventRepository.findById(String(booking.eventId));
+    if (!event || event.dateTime <= new Date()) {
+      throw new BadRequestError(
+        'Cannot cancel a booking for an event that has already started',
+        'EVENT_STARTED',
+      );
+    }
+
+    // Flip status first so a concurrent double-cancel cannot return seats twice.
+    const updated = await bookingRepository.update(bookingId, {
+      status: BookingStatus.Cancelled,
+    });
+    if (!updated) {
+      throw new ConflictError('Booking already cancelled');
+    }
+
+    await eventRepository.incrementSeats(String(booking.eventId), booking.tickets);
+    return toPublicBooking(updated);
   },
 };
