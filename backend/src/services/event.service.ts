@@ -1,7 +1,40 @@
-// Event business rules. Implemented via TDD (see git history).
+import { eventRepository } from '../repositories/event.repository';
+
+export interface EventInput {
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: Date;
+  price: number;
+  seatsAvailable: number;
+}
+
+export interface PublicEvent {
+  id: string;
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: Date;
+  price: number;
+  seatsAvailable: number;
+}
+
 export const eventService = {
-  async createEvent(_data: unknown): Promise<Record<string, unknown>> {
-    throw new Error('Not implemented');
+  async createEvent(data: EventInput): Promise<PublicEvent> {
+    const event = await eventRepository.create(data);
+
+    return {
+      id: String(event._id),
+      code: event.code,
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      dateTime: event.dateTime,
+      price: event.price,
+      seatsAvailable: event.seatsAvailable,
+    };
   },
 
   async getUpcoming(_skip = 0, _limit = 20): Promise<unknown[]> {
