@@ -10,7 +10,7 @@ export const Navbar = () => {
 
   const brand = (
     <Link to="/events" className="font-bold text-xl tracking-tight">
-      Event<span className="text-indigo-600">Ticket</span>Booking
+      Get<span className="text-indigo-600">NGo</span>
     </Link>
   );
 

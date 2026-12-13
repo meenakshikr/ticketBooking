@@ -1,13 +1,13 @@
-# Event Ticket Booking System
+# GetNGo
 
-Full-stack Event Ticket Booking System built with **strict TDD** for a hiring
+Full-stack GetNGo built with **strict TDD** for a hiring
 assignment. Reviewers judge the process as much as the product: the git history
 shows a genuine red→green→refactor cycle for every behavior, code is layered
 (routes → controllers → services → repositories → MongoDB), and AI usage is
 disclosed candidly throughout.
 
 ```
-event-ticket-booking/
+get-n-go/
 ├── README.md, .gitignore
 ├── prompts/                  raw AI session exports
 ├── backend/                  Node 22, Express 5, TypeScript, MongoDB/Mongoose
@@ -251,7 +251,7 @@ picker, my bookings, admin) here before submission.
 
 ## Deliverables
 
-- Public repo URL or git bundle (`git bundle create event-ticket-booking.bundle --all`, then `git bundle verify`)
+- Public repo URL or git bundle (`git bundle create get-n-go.bundle --all`, then `git bundle verify`)
 - This README with architecture, concurrency, setup, env vars, API reference, tests/coverage, and "My AI Usage"
 - `prompts/` with every raw AI session export
 - Optional: live deployment (backend render/Render, frontend Vercel/Netlify, MongoDB Atlas)
