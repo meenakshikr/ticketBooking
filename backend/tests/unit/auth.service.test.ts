@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import { User } from 'src/models/user.model';
 import { authService } from 'src/services/auth.service';
 
@@ -44,5 +45,32 @@ describe('Auth Service - Register', () => {
       message: 'Email already registered',
     });
     expect(await User.countDocuments({ email: userData.email })).toBe(1);
+  });
+});
+
+describe('Auth Service - Login', () => {
+  it('returns the user and a signed token for valid credentials', async () => {
+    const userData = {
+      name: 'John Doe',
+      email: 'john@example.com',
+      password: 'password123',
+    };
+    const registered = await authService.register(userData);
+
+    const result = await authService.login(userData.email, userData.password);
+
+    expect(result).toMatchObject({
+      name: userData.name,
+      email: userData.email,
+      role: 'user',
+    });
+    expect(result).not.toHaveProperty('passwordHash');
+
+    const payload = jwt.verify(
+      result.token as string,
+      process.env.JWT_SECRET as string,
+    ) as jwt.JwtPayload;
+    expect(payload.sub).toBe(String(registered.id));
+    expect(payload.role).toBe('user');
   });
 });
