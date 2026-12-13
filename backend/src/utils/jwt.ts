@@ -1,16 +1,8 @@
 import jwt, { type SignOptions } from 'jsonwebtoken';
-
-const getSecret = (): string => {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_SECRET is not configured');
-  }
-  return secret;
-};
+import { env } from '../config/env';
 
 export const signToken = (userId: string, role: string): string =>
-  jwt.sign({ role }, getSecret(), {
+  jwt.sign({ role }, env.JWT_SECRET, {
     subject: userId,
-    expiresIn: (process.env.JWT_EXPIRES_IN ??
-      '1d') as SignOptions['expiresIn'],
+    expiresIn: env.JWT_EXPIRES_IN as SignOptions['expiresIn'],
   });

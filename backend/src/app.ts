@@ -6,6 +6,7 @@ import authRoutes from './routes/auth.routes';
 import eventRoutes from './routes/event.routes';
 import bookingRoutes from './routes/booking.routes';
 import { errorHandler } from './middleware/errorHandler';
+import { env } from './config/env';
 import { createAuthRateLimiter } from './middleware/rateLimit';
 
 export const buildApp = () => {
@@ -13,7 +14,7 @@ export const buildApp = () => {
 
   // Security & parsing middleware
   app.use(helmet());
-  app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
+  app.use(cors({ origin: env.CLIENT_ORIGIN }));
   app.use(express.json());
   if (process.env.NODE_ENV !== 'test') {
     app.use(morgan('dev'));
