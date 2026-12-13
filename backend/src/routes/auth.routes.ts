@@ -1,13 +1,15 @@
 import { Router } from 'express';
 import { authController } from '../controllers/auth.controller';
+import { validate } from '../middleware/validate';
+import { loginSchema, registerSchema } from '../validators/auth.schema';
 
 const router = Router();
 
-// Type assertion to bypass strict typing
-const register = authController.register as any;
-const login = authController.login as any;
-
-router.post('/register', register);
-router.post('/login', login);
+router.post('/register', validate(registerSchema), (req, res, next) =>
+  authController.register(req, res, next),
+);
+router.post('/login', validate(loginSchema), (req, res, next) =>
+  authController.login(req, res, next),
+);
 
 export default router;
