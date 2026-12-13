@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Ticket, Plus, Minus, MapPin, Calendar } from 'lucide-react';
 import { eventsApi } from '@/api/events';
 import { bookingsApi } from '@/api/bookings';
@@ -27,14 +27,18 @@ export default function EventPage() {
 
   const [tickets, setTickets] = useState(1);
 
+  const [bookError, setBookError] = useState('');
+
   const bookMutation = useMutation({
-    mutationFn: (tickets: number) => bookingsApi.book(id!, { tickets }),
+    mutationFn: (count: number) => bookingsApi.book(id!, { tickets: count }),
     onSuccess: () => {
+      setBookError('');
       setTickets(1);
       queryClient.invalidateQueries({ queryKey: ['event', id] });
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
       navigate('/bookings');
     },
+    onError: () => setBookError('Could not complete this booking.'),
   });
 
   if (isLoading) return <div className="flex h-screen items-center justify-center">Loading event…</div>;
@@ -47,7 +51,7 @@ export default function EventPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <Button variant="outline" onClick={() => navigate(-1)}>
+        <Button variant="outline" onClick={() => navigate('/events')}>
           <ArrowLeft className="mr-2" size={16} />
           Back to events
         </Button>
@@ -55,7 +59,10 @@ export default function EventPage() {
 
       {/* Hero header */}
       <div className="relative h-56 w-full overflow-hidden rounded-xl border border-[#1E1E2A] bg-gradient-to-br from-[#1E1E2A] to-[#09090E]">
-        <span className="absolute inset-0 bg-black/40" />
+        {event.imageUrl && (
+          <img src={event.imageUrl} alt={event.name} className="absolute inset-0 h-full w-full object-cover" />
+        )}
+        <span className="absolute inset-0 bg-black/50" />
         <div className="relative h-full flex flex-col items-center justify-center gap-2 p-6 text-center">
           <span className="text-xs px-3 py-1 rounded-full border border-[#7C3AED]/40 bg-[#7C3AED]/10 text-[#C084FC]">
             {event.category} • 3.5 hrs
@@ -122,8 +129,11 @@ export default function EventPage() {
             >
               {bookMutation.isPending ? 'Booking…' : 'Book Tickets →'}
             </Button>
+            {bookError && <p className="text-sm text-red-400">{bookError}</p>}
             {!token && (
-              <p className="text-xs text-zinc-500">Sign in to book</p>
+              <p className="text-xs text-zinc-500">
+                <Link to="/login" className="text-[#A78BFA] hover:underline">Sign in to book</Link>
+              </p>
             )}
           </CardContent>
         </Card>

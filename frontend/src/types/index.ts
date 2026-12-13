@@ -5,6 +5,7 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  isAdmin?: boolean;
 }
 
 export interface AuthTokens {
@@ -25,6 +26,7 @@ export interface Event {
   dateTime: string;
   price: number;
   seatsAvailable: number;
+  imageUrl?: string;
 }
 
 export interface Booking {

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authApi } from '../api/auth';
+import { setLogoutHandler } from '../api/client';
 import type { AuthResponse, User } from '../types';
 
 interface AuthContextType {
@@ -18,28 +19,52 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const normalizeUser = (user: User): User => ({
+  ...user,
+  isAdmin: user.isAdmin === true || user.role === 'admin',
+});
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
 
+  const persist = useCallback((data: AuthResponse) => {
+    const nextUser = normalizeUser(data.user);
+    if (data.token) {
+      localStorage.setItem('token', data.token);
+      setToken(data.token);
+    }
+    localStorage.setItem('user', JSON.stringify(nextUser));
+    setUser(nextUser);
+  }, []);
+
+  const logout = useCallback(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setToken(null);
+    setUser(null);
+    navigate('/login');
+  }, [navigate]);
+
   useEffect(() => {
     const storedToken = localStorage.getItem('token');
     const storedUser = localStorage.getItem('user');
     if (storedToken && storedUser) {
       setToken(storedToken);
-      setUser(JSON.parse(storedUser));
+      setUser(normalizeUser(JSON.parse(storedUser) as User));
     }
     setIsLoading(false);
   }, []);
 
+  useEffect(() => {
+    setLogoutHandler(logout);
+  }, [logout]);
+
   const login = async (email: string, password: string) => {
     const data: AuthResponse = await authApi.login({ email, password });
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data.user));
-    setToken(data.token);
-    setUser(data.user);
+    persist(data);
     navigate('/events');
   };
 
@@ -48,26 +73,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     email: string,
     password: string,
   ) => {
-    const data: AuthResponse = await authApi.register({
-      name,
-      email,
-      password,
-    });
-    if (data.token) {
-      localStorage.setItem('token', data.token);
-      setToken(data.token);
-    }
-    localStorage.setItem('user', JSON.stringify(data.user));
-    setUser(data.user);
+    await authApi.register({ name, email, password });
+    const data: AuthResponse = await authApi.login({ email, password });
+    persist(data);
     navigate('/events');
-  };
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setToken(null);
-    setUser(null);
-    navigate('/login');
   };
 
   return (

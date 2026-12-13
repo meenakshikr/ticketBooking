@@ -24,11 +24,20 @@ export default function BookingsPage() {
     queryFn: bookingsApi.mine,
   });
 
+  const [cancelError, setCancelError] = useState('');
+
   const cancelMutation = useMutation({
     mutationFn: (id: string) => bookingsApi.cancel(id),
     onSuccess: () => {
       setCancelId(null);
+      setCancelError('');
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      queryClient.invalidateQueries({ queryKey: ['events'] });
+    },
+    onError: (error: { code?: string }) => {
+      setCancelId(null);
+      if (error?.code === 'ERR_CANCELED') return;
+      setCancelError('Could not cancel this booking.');
     },
   });
 
@@ -41,10 +50,12 @@ export default function BookingsPage() {
           <h1 className="text-3xl font-bold text-white tracking-tight">My Bookings</h1>
           <p className="text-zinc-400 text-sm">Your ticket history & active reservations</p>
         </div>
-        <Button onClick={() => queryClient.invalidateQueries({ queryKey: ['bookings'] })} className="flex items-center gap-1 px-4 py-2 text-sm">
+        <Button variant="outline" onClick={() => queryClient.invalidateQueries({ queryKey: ['bookings'] })} className="flex items-center gap-1 px-4 py-2 text-sm">
           <RefreshCw size={16} className="mr-2" /> Refresh
         </Button>
       </div>
+
+      {cancelError && <p className="text-sm text-red-400">{cancelError}</p>}
 
       {bookings.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
@@ -65,20 +76,32 @@ export default function BookingsPage() {
               </div>
               <div className="flex flex-col md:items-end items-start gap-2">
                 <p className="text-white font-bold text-xl">₹{fmtPrice(booking.totalPrice)}</p>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setCancelId(booking.id);
-                    cancelMutation.mutate(booking.id);
-                  }}
-                  disabled={booking.status !== 'confirmed' || cancelMutation.isPending}
-                >
-                  {cancelId === booking.id ? 'Cancelling…' : 'Cancel Booking'}
-                </Button>
-                {cancelId === booking.id && (
-                  <Button variant="outline" onClick={() => setCancelId(null)} size="sm">
-                    Never mind
-                  </Button>
+                {booking.status === 'confirmed' && (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setCancelError('');
+                        setCancelId(booking.id);
+                        cancelMutation.mutate(booking.id);
+                      }}
+                      disabled={cancelMutation.isPending}
+                    >
+                      {cancelMutation.isPending && cancelId === booking.id ? 'Cancelling…' : 'Cancel Booking'}
+                    </Button>
+                    {cancelMutation.isPending && cancelId === booking.id && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          bookingsApi.abortCancel?.();
+                          setCancelId(null);
+                        }}
+                      >
+                        Never mind
+                      </Button>
+                    )}
+                  </div>
                 )}
               </div>
             </Card>
